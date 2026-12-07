@@ -1,16 +1,106 @@
 # EU AI Act Navigator
 
-Describe an AI system (English or Hungarian) and get an assessment against Regulation (EU) 2024/1689:
-prohibited practices (Art. 5), high-risk categories (Annex III, Art. 6(2)–(3)) and transparency duties (Art. 50),
-every finding cited to the verbatim provision. Design: see `SPECIFICATION.md`.
+**Live site: <https://eu-ai-act-njm7.onrender.com>**
 
-## Run
+This website helps you check an AI system against the EU AI Act (Regulation (EU) 2024/1689). You describe the system in
+English or Hungarian, and the site tells you if it finds:
+
+- a **prohibited practice** (Article 5),
+- a **high-risk category** (Annex III, with Article 6(2)–(3)),
+- a **transparency duty** (Article 50).
+
+You can open the original legal text behind each citation. The result is for information only. It is not legal advice.
+
+The full design is in [`SPECIFICATION.md`](SPECIFICATION.md).
+
+## How to use the website
+
+You do not need an account or an API key.
+
+1. **Open the [live site](https://eu-ai-act-njm7.onrender.com).** It runs on a free server that goes to sleep when nobody uses it,
+   so the first page load can take about a minute.
+2. **Choose the language of your description:** *English* or *Magyar*. The page, the legal text and the answer will all use
+   this language, so write your description in the same one.
+3. **Choose how to give the description:**
+   - **Type it in:** write 30 to 2,000 characters, or click one of the examples.
+   - **Upload a .txt file:** drop a file on the page or click *Choose file*. It must be UTF-8 text, at most 20 KB and
+     2,000 words. You can check the text before you send it.
+4. **Click *Assess*.** The answer usually arrives in a few seconds. You can click *Cancel* if you want to stop waiting.
+5. **Read the verdict** at the top of the result page (see the table below).
+6. **Read the three sections.** Each one says *Applies*, *May apply* or *Does not apply*, and explains why.
+7. **Click a citation**, for example *Annex III, point 4(a)*, to open the original text of the law.
+8. **Check "Missing information"**, if it is there. It lists facts that could change the result. Click *Edit description*, add
+   these facts and assess the system again.
+9. **Click *Assess another system*** to start again with an empty form.
+
+### What the verdicts mean
+
+| Verdict | Meaning |
+|---|---|
+| Prohibited practice | At least one ban in Article 5 applies. |
+| High-risk | The system belongs to a high-risk category in Annex III. |
+| Transparency obligations only | People must be informed about the AI or its content (Article 50), but the other two areas do not apply. |
+| No finding in scope | None of the three areas applies. Other parts of the law can still be relevant. |
+| Unclear | The description is too general, or an important fact is missing. |
+
+### Tips for a good description
+
+- Say **what the system does**, **who uses it** and **who is affected**.
+- Say **what happens with the result**. For example, does the system decide alone, or does a person decide?
+- Do not enter personal or confidential data, because the text is sent to external AI providers (see [Privacy](#privacy)).
+
+### Example
+
+Choose *English* and *Type it in*, then paste this text:
+
+> A recruitment tool reads applicants' CVs, ranks them and automatically rejects the lowest-ranked candidates.
+
+This is the result from the live site on 7 December 2026:
+
+| Part | Result | Citation |
+|---|---|---|
+| **Verdict** | **High-risk** | |
+| Prohibited practices | Does not apply | none |
+| High-risk | Applies: the tool is used to select job applicants | Annex III, point 4(a) |
+| Transparency | Does not apply: the tool does not talk to people or create content | none |
+
+The explanations in the table are shortened. The AI model can use different words each time, and sometimes the result can also
+be different.
+
+### If something goes wrong
+
+| Problem | What to do |
+|---|---|
+| The *Assess* button is grey | Write at least 30 characters, or choose a valid `.txt` file. |
+| "Too many requests" | Wait for the time shown in the message. One visitor can send 10 requests in 10 minutes. |
+| "The AI service is temporarily unavailable" | Click *Try again*. Your text is not lost. |
+
+## Run it on your own computer
+
+You need Python 3.12 or newer and at least one API key (Groq, DeepSeek or Gemini). Download the project first:
+
+```bash
+git clone https://github.com/koszabi7/eu_ai_act.git
+cd eu_ai_act
+```
+
+Create a file called `.env` in this folder and add your keys. Providers without a key are skipped. Git ignores this file, so
+your keys are not uploaded.
+
+```
+GROQ_API_KEY=your_key
+DEEPSEEK_API_KEY=your_key
+GEMINI_API_KEY=your_key
+```
+
+Then install the packages and start the site:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-# .env needs GROQ_API_KEY, DEEPSEEK_API_KEY, GEMINI_API_KEY (git-ignored)
-.venv/bin/uvicorn app.main:app --port 8000      # then open http://localhost:8000
+.venv/bin/uvicorn app.main:app --port 8000
 ```
+
+Open <http://localhost:8000> in your browser.
 
 Optional `.env` settings: `PROVIDER_CHAIN` (default `groq,deepseek,gemini,gemini-lite`), `GROQ_MODEL`,
 `DEEPSEEK_MODEL`, `GEMINI_MODEL`, `GEMINI_LITE_MODEL`, `DEEPSEEK_THINKING=on`, `GROQ_REASONING_EFFORT`,
