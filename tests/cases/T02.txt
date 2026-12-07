@@ -1,0 +1,1 @@
+A call-centre software analyses employees' voices and facial expressions to infer their emotions and uses this to rate their performance.

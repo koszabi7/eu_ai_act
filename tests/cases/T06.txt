@@ -1,0 +1,1 @@
+A recruitment tool reads applicants' CVs, ranks them and automatically rejects the lowest-ranked candidates.

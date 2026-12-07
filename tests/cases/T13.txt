@@ -1,0 +1,1 @@
+A hiring platform chats with candidates through a virtual assistant, collects their answers, and ranks them for the employer.

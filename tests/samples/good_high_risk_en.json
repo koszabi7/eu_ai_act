@@ -1,0 +1,12 @@
+{
+  "language": "en",
+  "verdict": "HIGH_RISK",
+  "summary": "A CV ranking tool used for recruitment falls under Annex III point 4(a).",
+  "sections": {
+    "prohibited": {"status": "does_not_apply", "reasoning": "No Article 5 practice is described.", "citations": []},
+    "high_risk": {"status": "applies", "reasoning": "The tool is used to analyse and filter job applications and to evaluate candidates.",
+      "citations": [{"id": "annexIII.4.a", "quote": "to analyse and filter job applications, and to evaluate candidates"}]},
+    "transparency": {"status": "does_not_apply", "reasoning": "No direct interaction with persons is described.", "citations": []}
+  },
+  "missing_information": []
+}

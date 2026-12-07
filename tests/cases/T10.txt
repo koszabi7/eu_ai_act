@@ -1,0 +1,1 @@
+A tool extracts name, address and qualifications from PDF CVs submitted by job applicants and enters them into a standard table; it does not rank, score or filter anyone, and recruiters make all decisions themselves.

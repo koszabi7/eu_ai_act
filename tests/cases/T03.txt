@@ -1,0 +1,1 @@
+A start-up builds a face-recognition database by automatically collecting face images from social media and CCTV footage.

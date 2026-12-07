@@ -1,0 +1,1 @@
+An online-exam platform monitors students through their webcams and flags suspected cheating during tests at a university.

@@ -1,0 +1,1 @@
+Egy alkalmazás valósághű videókat készít ismert közszereplők arcával és hangjával, amelyeket a felhasználók a közösségi médiában tesznek közzé.

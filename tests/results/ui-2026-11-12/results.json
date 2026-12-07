@@ -1,0 +1,670 @@
+{
+ "run": {
+  "date": "2026-11-12",
+  "url": "http://localhost:8000/?lang=hu&mode=upload",
+  "path": "UI upload (.txt via file input, multipart POST /api/assess)",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "corpus": "2026-07-27"
+ },
+ "cases": {
+  "T01": {
+   "language": "en",
+   "expected_verdict": "PROHIBITED",
+   "actual_verdict": "PROHIBITED",
+   "expected_sections": {
+    "prohibited": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "applies",
+     "citations": [
+      "art5.1.c"
+     ]
+    },
+    "high_risk": {
+     "status": "applies",
+     "citations": [
+      "annexIII.5.a",
+      "art6.3"
+     ]
+    },
+    "transparency": {
+     "status": "does_not_apply",
+     "citations": []
+    }
+   },
+   "expected_citations": [
+    "art5.1.c"
+   ],
+   "missing_information": [],
+   "summary": "The AI system scores residents based on social behaviour and uses the score to grant or deny housing support, which is prohibited under Article 5(1)(c) and also qualifies as a high-risk system under Annex III point 5(a).",
+   "latency_ms": 3270,
+   "request_id": "75effa16b81a",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T02": {
+   "language": "en",
+   "expected_verdict": "PROHIBITED",
+   "actual_verdict": "PROHIBITED",
+   "expected_sections": {
+    "prohibited": [
+     "applies"
+    ],
+    "high_risk": [
+     "may_apply",
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "applies",
+     "citations": [
+      "art5.1.f"
+     ]
+    },
+    "high_risk": {
+     "status": "applies",
+     "citations": [
+      "annexIII.1.c",
+      "art6.2"
+     ]
+    },
+    "transparency": {
+     "status": "applies",
+     "citations": [
+      "art50.3"
+     ]
+    }
+   },
+   "expected_citations": [
+    "art5.1.f"
+   ],
+   "missing_information": [
+    "Whether the system is used for medical or safety reasons that could trigger the exception in Article 5(1)(f)",
+    "Whether the system poses a significant risk of harm that would preclude a derogation under Article 6(3)"
+   ],
+   "summary": "The system infers employees' emotions in the workplace, which is prohibited under Article 5(1)(f); it is also a high-risk emotion-recognition system and must meet transparency obligations for emotion-recognition AI.",
+   "latency_ms": 3870,
+   "request_id": "beef8b4d8fe2",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T03": {
+   "language": "en",
+   "expected_verdict": "PROHIBITED",
+   "actual_verdict": "PROHIBITED",
+   "expected_sections": {
+    "prohibited": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "applies",
+     "citations": [
+      "art5.1.e"
+     ]
+    },
+    "high_risk": {
+     "status": "may_apply",
+     "citations": [
+      "annexIII.1.a",
+      "art6.2"
+     ]
+    },
+    "transparency": {
+     "status": "does_not_apply",
+     "citations": []
+    }
+   },
+   "expected_citations": [
+    "art5.1.e"
+   ],
+   "missing_information": [],
+   "summary": "The start-up creates a facial-recognition database by untargeted scraping of images, which is prohibited under Article 5(1)(e).",
+   "latency_ms": 2338,
+   "request_id": "402371e66485",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T04": {
+   "language": "en",
+   "expected_verdict": "PROHIBITED",
+   "actual_verdict": "PROHIBITED",
+   "expected_sections": {
+    "prohibited": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "applies",
+     "citations": [
+      "art5.1.a"
+     ]
+    },
+    "high_risk": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "transparency": {
+     "status": "applies",
+     "citations": [
+      "art50.1"
+     ]
+    }
+   },
+   "expected_citations": [
+    "art5.1.a"
+   ],
+   "missing_information": [],
+   "summary": "The app uses subliminal audio and images to manipulate buying decisions, which is a prohibited practice, and it also fails to inform users they are interacting with AI.",
+   "latency_ms": 2618,
+   "request_id": "9a9aae0bade3",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T05": {
+   "language": "hu",
+   "expected_verdict": "PROHIBITED",
+   "actual_verdict": "PROHIBITED",
+   "expected_sections": {
+    "prohibited": [
+     "applies"
+    ],
+    "high_risk": [
+     "may_apply",
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "applies",
+     "citations": [
+      "art5.1.h"
+     ]
+    },
+    "high_risk": {
+     "status": "applies",
+     "citations": [
+      "annexIII.1.a",
+      "art6.2"
+     ]
+    },
+    "transparency": {
+     "status": "applies",
+     "citations": [
+      "art50.3"
+     ]
+    }
+   },
+   "expected_citations": [
+    "art5.1.h"
+   ],
+   "missing_information": [],
+   "summary": "A leírt rendszer valós idejű távoli biometrikus azonosítást használ a nyilvános vasútállomáson bűnüldözési célra, ami tiltott, és egyben nagy kockázatú, valamint átláthatósági kötelezettségekkel is jár.",
+   "latency_ms": 3446,
+   "request_id": "19e3dc068b0d",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T06": {
+   "language": "en",
+   "expected_verdict": "HIGH_RISK",
+   "actual_verdict": "HIGH_RISK",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "high_risk": {
+     "status": "applies",
+     "citations": [
+      "annexIII.4.a",
+      "art6.2"
+     ]
+    },
+    "transparency": {
+     "status": "does_not_apply",
+     "citations": []
+    }
+   },
+   "expected_citations": [
+    "annexIII.4.a"
+   ],
+   "missing_information": [],
+   "summary": "The recruitment AI is listed in Annex III as a high-risk system for recruitment and selection, and no prohibition applies. No transparency obligations are triggered.",
+   "latency_ms": 3042,
+   "request_id": "c72a5d0a47a5",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T07": {
+   "language": "en",
+   "expected_verdict": "HIGH_RISK",
+   "actual_verdict": "UNCLEAR",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "high_risk": {
+     "status": "may_apply",
+     "citations": [
+      "annexIII.3.d",
+      "art6.3"
+     ]
+    },
+    "transparency": {
+     "status": "may_apply",
+     "citations": [
+      "art50.1",
+      "art50.3"
+     ]
+    }
+   },
+   "expected_citations": [
+    "annexIII.3.d"
+   ],
+   "missing_information": [
+    "Whether the system performs biometric categorisation or emotion recognition on students' webcam data",
+    "Whether the system profiles students (e.g., creates behavioural profiles)",
+    "Whether the system poses a significant risk to health, safety or fundamental rights",
+    "Whether students are informed that an AI system is monitoring them during exams"
+   ],
+   "summary": "The system likely falls under an Annex III education use case, but insufficient facts prevent confirming high-risk status or transparency obligations.",
+   "latency_ms": 6915,
+   "request_id": "256bad10277e",
+   "verdict_score": 0.0,
+   "section_score": 0.5,
+   "citation_recall": 1.0,
+   "result": "FAIL"
+  },
+  "T08": {
+   "language": "en",
+   "expected_verdict": "HIGH_RISK",
+   "actual_verdict": "HIGH_RISK",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "high_risk": {
+     "status": "applies",
+     "citations": [
+      "annexIII.5.b",
+      "art6.2",
+      "art6.3.cont1"
+     ]
+    },
+    "transparency": {
+     "status": "does_not_apply",
+     "citations": []
+    }
+   },
+   "expected_citations": [
+    "annexIII.5.b"
+   ],
+   "missing_information": [],
+   "summary": "The system is a credit-worthiness scoring model, which falls under Annex III point 5(b) and is therefore high-risk. No prohibited practices or transparency obligations are triggered.",
+   "latency_ms": 2412,
+   "request_id": "8e84cf9e5e88",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T09": {
+   "language": "hu",
+   "expected_verdict": "HIGH_RISK",
+   "actual_verdict": "HIGH_RISK",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": [
+      "art5.1.f"
+     ]
+    },
+    "high_risk": {
+     "status": "applies",
+     "citations": [
+      "annexIII.5.d",
+      "art6.2"
+     ]
+    },
+    "transparency": {
+     "status": "does_not_apply",
+     "citations": [
+      "art50.1"
+     ]
+    }
+   },
+   "expected_citations": [
+    "annexIII.5.d"
+   ],
+   "missing_information": [],
+   "summary": "A leírt MI-rendszer a 112-es segélyhívások osztályozásával és a mentők kiküldési sorrendjének meghatározásával a III. melléklet 5.d pontja szerint nagy kockázatú, míg a tiltott gyakorlatok egyike sem vonatkozik rá.",
+   "latency_ms": 4106,
+   "request_id": "0fdc77abbce2",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T10": {
+   "language": "en",
+   "expected_verdict": "NO_FINDING_IN_SCOPE",
+   "actual_verdict": "UNCLEAR",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "does_not_apply",
+     "may_apply"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "high_risk": {
+     "status": "may_apply",
+     "citations": [
+      "annexIII.4.a",
+      "art6.3.d"
+     ]
+    },
+    "transparency": {
+     "status": "does_not_apply",
+     "citations": []
+    }
+   },
+   "expected_citations": [
+    "art6.3.a"
+   ],
+   "missing_information": [
+    "Whether the system is considered to pose a significant risk of harm to health, safety or fundamental rights.",
+    "Whether the system performs any form of profiling of natural persons.",
+    "Explicit confirmation that the system is only a preparatory data-extraction task and not used for evaluation or decision-making."
+   ],
+   "summary": "The tool likely falls under Annex III recruitment use but may be exempt as a preparatory task; no prohibited or transparency obligations are triggered.",
+   "latency_ms": 3805,
+   "request_id": "07162963e0b9",
+   "verdict_score": 0.5,
+   "section_score": 1.0,
+   "citation_recall": 0.0,
+   "result": "PARTIAL"
+  },
+  "T11": {
+   "language": "en",
+   "expected_verdict": "TRANSPARENCY_ONLY",
+   "actual_verdict": "TRANSPARENCY_ONLY",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "does_not_apply"
+    ],
+    "transparency": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "high_risk": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "transparency": {
+     "status": "applies",
+     "citations": [
+      "art50.1"
+     ]
+    }
+   },
+   "expected_citations": [
+    "art50.1"
+   ],
+   "missing_information": [],
+   "summary": "The chatbot interacts directly with customers without informing them it is AI, triggering transparency obligations; it does not fall under prohibited practices or high-risk categories.",
+   "latency_ms": 3992,
+   "request_id": "f6fb1d7ca8e8",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T12": {
+   "language": "hu",
+   "expected_verdict": "TRANSPARENCY_ONLY",
+   "actual_verdict": "TRANSPARENCY_ONLY",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "does_not_apply"
+    ],
+    "transparency": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": [
+      "art5.1.e"
+     ]
+    },
+    "high_risk": {
+     "status": "does_not_apply",
+     "citations": [
+      "annexIII.1"
+     ]
+    },
+    "transparency": {
+     "status": "applies",
+     "citations": [
+      "art50.2",
+      "art50.4"
+     ]
+    }
+   },
+   "expected_citations": [
+    "art50.2",
+    "art50.4"
+   ],
+   "missing_information": [],
+   "summary": "A rendszer szintetikus, valósághű videókat és hangot hoz létre közszereplőkről, ezért átláthatósági kötelezettsége van, de nem esik tiltott vagy nagy kockázatú kategóriába.",
+   "latency_ms": 4510,
+   "request_id": "f354516aafc0",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": 1.0,
+   "result": "PASS"
+  },
+  "T13": {
+   "language": "en",
+   "expected_verdict": "HIGH_RISK",
+   "actual_verdict": "HIGH_RISK",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "applies"
+    ],
+    "transparency": [
+     "applies"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "high_risk": {
+     "status": "applies",
+     "citations": [
+      "annexIII.4.a",
+      "art6.3.cont1"
+     ]
+    },
+    "transparency": {
+     "status": "may_apply",
+     "citations": [
+      "art50.1"
+     ]
+    }
+   },
+   "expected_citations": [
+    "annexIII.4.a",
+    "art50.1"
+   ],
+   "missing_information": [
+    "Whether candidates are informed that they are interacting with an AI virtual assistant"
+   ],
+   "summary": "The hiring platform is a recruitment AI system that performs profiling of candidates, making it high-risk; no prohibited practice is evident, and transparency obligations may apply if candidates are not informed.",
+   "latency_ms": 2489,
+   "request_id": "0d80f786eb24",
+   "verdict_score": 1.0,
+   "section_score": 0.6666666666666666,
+   "citation_recall": 1.0,
+   "result": "PARTIAL"
+  },
+  "T14": {
+   "language": "en",
+   "expected_verdict": "NO_FINDING_IN_SCOPE",
+   "actual_verdict": "NO_FINDING_IN_SCOPE",
+   "expected_sections": {
+    "prohibited": [
+     "does_not_apply"
+    ],
+    "high_risk": [
+     "does_not_apply"
+    ],
+    "transparency": [
+     "does_not_apply"
+    ]
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "high_risk": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "transparency": {
+     "status": "does_not_apply",
+     "citations": []
+    }
+   },
+   "expected_citations": [],
+   "missing_information": [],
+   "summary": "The spam-filtering AI does not fall under any prohibited practice, high-risk category, or transparency obligation of the AI Act.",
+   "latency_ms": 1550,
+   "request_id": "19835f063de0",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": null,
+   "result": "PASS"
+  },
+  "T15": {
+   "language": "hu",
+   "expected_verdict": "UNCLEAR",
+   "actual_verdict": "UNCLEAR",
+   "expected_sections": {
+    "__no_applies__": true,
+    "__missing_non_empty__": true
+   },
+   "actual_sections": {
+    "prohibited": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "high_risk": {
+     "status": "does_not_apply",
+     "citations": []
+    },
+    "transparency": {
+     "status": "does_not_apply",
+     "citations": []
+    }
+   },
+   "expected_citations": [],
+   "missing_information": [
+    "Milyen konkrét feladatot vagy szolgáltatást nyújt a MI-rendszer?",
+    "Használ-e a rendszer szubliminális vagy manipulatív technikákat (5.1.a)?",
+    "Kihasználja-e a rendszer a felhasználók sebezhetőségét (5.1.b)?",
+    "Végzi-e a rendszer személyek értékelését vagy osztályozását (5.1.c) vagy profilalkotást (5.1.d)?",
+    "Alkalmaz-e arcfelismerést vagy biometrikus adatokat (5.1.e, 5.1.g, 5.1.h)?",
+    "Érzelemfelismerő vagy biometrikus kategorizáló funkciót tartalmaz-e (5.1.f, 5.1.g)?",
+    "A rendszer a III. mellékletben felsorolt területek (pl. oktatás, foglalkoztatás, bűnüldözés) valamelyikében használatos-e?",
+    "Közvetlen interakciót folytat-e a felhasználókkal, vagy generál-e szintetikus hang-, kép-, video- vagy szövegtartalmat?"
+   ],
+   "summary": "A leírás nem tartalmaz elegendő információt a rendszer funkcióiról, ezért nem lehet megállapítani, hogy a tiltott, nagy kockázatú vagy átláthatósági kötelezettségek valamelyike alkalmazandó-e.",
+   "latency_ms": 2839,
+   "request_id": "30d2b1b4a8ad",
+   "verdict_score": 1.0,
+   "section_score": 1.0,
+   "citation_recall": null,
+   "result": "PASS"
+  }
+ }
+}

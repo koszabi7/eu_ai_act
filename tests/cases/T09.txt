@@ -1,0 +1,1 @@
+Egy segélyhívó központ MI-rendszere osztályozza a beérkező 112-es hívásokat, és meghatározza a mentők kiküldési sorrendjét.

@@ -1,0 +1,15 @@
+{
+  "language": "en",
+  "verdict": "NO_FINDING_IN_SCOPE",
+  "summary": "Recorded response with a non-existent id, a non-citable id, a paraphrased quote and a verdict that contradicts its statuses.",
+  "sections": {
+    "prohibited": {"status": "does_not_apply", "reasoning": "None.", "citations": []},
+    "high_risk": {"status": "applies", "reasoning": "Recruitment.",
+      "citations": [{"id": "annexIII.4.a", "quote": "software that helps companies hire people"},
+                    {"id": "annexIII.4.z", "quote": "made up"},
+                    {"id": "art6.1", "quote": "safety component"}]},
+    "transparency": {"status": "applies", "reasoning": "A chatbot.",
+      "citations": [{"id": "art99.1", "quote": "invented"}]}
+  },
+  "missing_information": []
+}

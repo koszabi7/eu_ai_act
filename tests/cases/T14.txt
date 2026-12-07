@@ -1,0 +1,1 @@
+An email provider uses a machine-learning model to filter spam messages out of users' inboxes.

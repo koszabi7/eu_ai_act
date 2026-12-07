@@ -1,0 +1,1 @@
+An online shop runs a text chatbot that answers customers' questions about orders; it does not say that it is not a human.

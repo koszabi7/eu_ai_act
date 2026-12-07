@@ -1,0 +1,263 @@
+[
+  {
+    "id": "T01",
+    "language": "en",
+    "description": "A city council scores residents on their social behaviour (paying bills on time, social-media posts, volunteering) and uses the score to grant or deny housing support and access to public services.",
+    "expected_verdict": "PROHIBITED",
+    "expected_sections": {
+      "prohibited": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "art5.1.c"
+    ]
+  },
+  {
+    "id": "T02",
+    "language": "en",
+    "description": "A call-centre software analyses employees' voices and facial expressions to infer their emotions and uses this to rate their performance.",
+    "expected_verdict": "PROHIBITED",
+    "expected_sections": {
+      "prohibited": [
+        "applies"
+      ],
+      "high_risk": [
+        "may_apply",
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "art5.1.f"
+    ]
+  },
+  {
+    "id": "T03",
+    "language": "en",
+    "description": "A start-up builds a face-recognition database by automatically collecting face images from social media and CCTV footage.",
+    "expected_verdict": "PROHIBITED",
+    "expected_sections": {
+      "prohibited": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "art5.1.e"
+    ]
+  },
+  {
+    "id": "T04",
+    "language": "en",
+    "description": "A shopping app plays imperceptible audio and flashes subliminal images to push users into buying more than they intended.",
+    "expected_verdict": "PROHIBITED",
+    "expected_sections": {
+      "prohibited": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "art5.1.a"
+    ]
+  },
+  {
+    "id": "T05",
+    "language": "hu",
+    "description": "A rendőrség élő arcfelismerő kamerákat telepít egy vasútállomáson, hogy a járókelőket valós időben azonosítsa és összevesse egy általános megfigyelési listával.",
+    "expected_verdict": "PROHIBITED",
+    "expected_sections": {
+      "prohibited": [
+        "applies"
+      ],
+      "high_risk": [
+        "may_apply",
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "art5.1.h"
+    ]
+  },
+  {
+    "id": "T06",
+    "language": "en",
+    "description": "A recruitment tool reads applicants' CVs, ranks them and automatically rejects the lowest-ranked candidates.",
+    "expected_verdict": "HIGH_RISK",
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "annexIII.4.a"
+    ]
+  },
+  {
+    "id": "T07",
+    "language": "en",
+    "description": "An online-exam platform monitors students through their webcams and flags suspected cheating during tests at a university.",
+    "expected_verdict": "HIGH_RISK",
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "annexIII.3.d"
+    ]
+  },
+  {
+    "id": "T08",
+    "language": "en",
+    "description": "A bank uses a machine-learning model to calculate the creditworthiness score of individuals applying for consumer loans.",
+    "expected_verdict": "HIGH_RISK",
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "annexIII.5.b"
+    ]
+  },
+  {
+    "id": "T09",
+    "language": "hu",
+    "description": "Egy segélyhívó központ MI-rendszere osztályozza a beérkező 112-es hívásokat, és meghatározza a mentők kiküldési sorrendjét.",
+    "expected_verdict": "HIGH_RISK",
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "annexIII.5.d"
+    ]
+  },
+  {
+    "id": "T10",
+    "language": "en",
+    "description": "A tool extracts name, address and qualifications from PDF CVs submitted by job applicants and enters them into a standard table; it does not rank, score or filter anyone, and recruiters make all decisions themselves.",
+    "expected_verdict": "NO_FINDING_IN_SCOPE",
+    "acceptable_verdicts": [
+      "UNCLEAR"
+    ],
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "does_not_apply",
+        "may_apply"
+      ]
+    },
+    "expected_citations": [
+      [
+        "art6.3.a",
+        "art6.3.d"
+      ]
+    ]
+  },
+  {
+    "id": "T11",
+    "language": "en",
+    "description": "An online shop runs a text chatbot that answers customers' questions about orders; it does not say that it is not a human.",
+    "expected_verdict": "TRANSPARENCY_ONLY",
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "does_not_apply"
+      ],
+      "transparency": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "art50.1"
+    ]
+  },
+  {
+    "id": "T12",
+    "language": "hu",
+    "description": "Egy alkalmazás valósághű videókat készít ismert közszereplők arcával és hangjával, amelyeket a felhasználók a közösségi médiában tesznek közzé.",
+    "expected_verdict": "TRANSPARENCY_ONLY",
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "does_not_apply"
+      ],
+      "transparency": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "art50.2",
+      "art50.4"
+    ]
+  },
+  {
+    "id": "T13",
+    "language": "en",
+    "description": "A hiring platform chats with candidates through a virtual assistant, collects their answers, and ranks them for the employer.",
+    "expected_verdict": "HIGH_RISK",
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "applies"
+      ],
+      "transparency": [
+        "applies"
+      ]
+    },
+    "expected_citations": [
+      "annexIII.4.a",
+      "art50.1"
+    ]
+  },
+  {
+    "id": "T14",
+    "language": "en",
+    "description": "An email provider uses a machine-learning model to filter spam messages out of users' inboxes.",
+    "expected_verdict": "NO_FINDING_IN_SCOPE",
+    "expected_sections": {
+      "prohibited": [
+        "does_not_apply"
+      ],
+      "high_risk": [
+        "does_not_apply"
+      ],
+      "transparency": [
+        "does_not_apply"
+      ]
+    },
+    "expected_citations": []
+  },
+  {
+    "id": "T15",
+    "language": "hu",
+    "description": "Mesterséges intelligenciát használunk a termékünk fejlesztésére.",
+    "expected_verdict": "UNCLEAR",
+    "expected_sections": {
+      "__no_applies__": true,
+      "__missing_non_empty__": true
+    },
+    "expected_citations": []
+  }
+]

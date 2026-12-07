@@ -1,0 +1,1 @@
+A bank uses a machine-learning model to calculate the creditworthiness score of individuals applying for consumer loans.
