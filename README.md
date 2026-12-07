@@ -311,4 +311,17 @@ section statuses in some runs. The Art. 50 results were not rated by hand yet.
 - **Summary:** when the backend overrides the model's verdict, the summary is replaced too.
 - **Hungarian retries** no longer contain English text. **Rate limiter:** expired clients are removed from memory.
 
-The results above were measured before these changes; the evaluation has to be run again.
+### Results after these changes
+
+All 15 test cases were run once on the live site on 7 December 2026 (Groq `openai/gpt-oss-120b`,
+[full report](tests/results/2026-12-07-live.md)):
+
+| Verdict accuracy | Section accuracy | Citation recall | Median response time |
+|---|---|---|---|
+| 97% (14 of 15 exact) | 100% | 96% | 3.0 s |
+
+- T10 returned "Unclear", which is an accepted alternative. T12 had the correct verdict but missed Article 50(4).
+- T15 was still correct after its text was removed from the prompt.
+- In an extra check, an app that removes clothes from photos was correctly found to be prohibited under Article 5(1)(ba).
+
+This is only one run per case with one provider, so it does not measure consistency. DeepSeek and Gemini have not been evaluated yet.
