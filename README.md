@@ -135,6 +135,144 @@ Descriptions are sent to the provider that answers: Groq, DeepSeek (servers outs
 free tiers may use prompts for provider improvement. The site stores nothing and logs no description, file,
 file name, IP address or model output (one structured line per request with metadata only).
 
+## How AI was used to build this project
+
+This part is about the AI that helped to **develop** the project. The prompts that the website itself uses are in `prompts/`.
+
+### Copilots and agents
+
+| Tool | What it was used for |
+|---|---|
+| **Claude** (Anthropic), used as an agent with access to the project folder | Development, code review against the specification, bug fixes, unit tests, checking the legal text on EUR-Lex, documentation |
+| **Hallmark**, a design skill for Claude | Visual design of the website (layout, colours, fonts) |
+
+The models that answer on the website (Groq, DeepSeek, Gemini) are part of the product. They are not development tools.
+
+### Key prompts
+
+This section summarises the main instructions given to Claude in each phase of the development.
+
+#### 1. Architecture
+
+```
+Act as a software architect. Design a website where a user describes an AI system and gets
+an assessment under the EU AI Act, with cited articles.
+
+Scope: Article 5, Annex III with Article 6(2)-(3), and Article 50. Languages: English and Hungarian.
+Constraints: Python and FastAPI backend, plain HTML/CSS/JavaScript, free API tiers, no database.
+
+Important rules:
+- The user must never see an article or a quote that does not exist.
+- If one AI provider fails, the next one must answer.
+- API keys stay on the server, and descriptions are never stored or logged.
+
+Write a specification with: data model, API endpoints, JSON output format, validation steps,
+error handling, 15 test cases with expected results, and acceptance criteria.
+List the risks and open questions. Do not write code yet.
+```
+
+**Follow-up prompts**
+
+```
+Let the user choose the language of the description. English and Hungarian need separate
+prompts and legal texts, and one AI call must never mix the two languages. Check the specification file for more info.
+```
+
+```
+Do not use a vector database. The legal text is short, so put all the relevant provisions
+in the prompt. Give every paragraph and point a fixed ID that is the same in both languages.
+```
+
+```
+Do not trust the citations of the model. Check every ID and quote against our own index,
+remove the invalid ones, and calculate the final verdict from the three section results.
+Add unit tests with a wrong ID and a changed quote.
+```
+
+```
+Add DeepSeek as the first backup after Groq. Measure the response time with thinking on and off
+in both languages, and choose the setting that fits our time limit.
+```
+
+#### 2. User interface
+
+```
+Act as a UI designer. Design a one-page website for the attached specification.
+The users are students and developers, not lawyers.
+
+Input: language choice, typed text or .txt upload, character counter, examples, Assess button.
+Result: verdict first, then three sections with status, short explanation and citations
+that open the original legal text.
+
+Requirements:
+- Design every state: empty, invalid input, loading, success, rate limit and error.
+- Never show a status only with colour. Use an icon and text too.
+- It must work with a keyboard, a screen reader and a 360 px wide screen.
+- Calm and serious style, no decoration without a function.
+
+First describe the layout and the reasons for it. Write the code after I approve it.
+```
+
+**Follow-up prompts**
+
+```
+Make two separate input views. In upload mode, hide the text box and the examples,
+and show the file name, the length and a read-only preview of the text.
+```
+
+```
+Do not use red and green for the verdicts. Give each verdict its own icon and border style,
+so the difference is clear without colour.
+```
+
+```
+Keep the user's text after every error. Add a Cancel button while the answer is loading,
+and a Try again button when the AI service is not available.
+```
+
+#### 3. Testing and improving the answers
+
+```
+Run all 15 test cases through the website with file upload. For each case, compare the verdict,
+the three sections and the citations with the expected values. Save one report per case
+and a summary with the accuracy and the response time.
+Do not change an expected value just to get a better score. There must be a legal reason for it.
+```
+
+**Follow-up prompts**
+
+```
+T07 is a clear Annex III case, but the result is "Unclear". Find the rule in the prompt that causes this.
+Fix it with a general rule, not with the text of the test case, and keep both languages the same.
+```
+
+```
+The model uses Article 50(1) in the wrong way: in T13 it is not sure, and in T04 it applies it
+without any conversation. Explain in the prompt when a system really interacts with people.
+```
+
+```
+Run the changed cases three times, then run the full test set again.
+Compare the results before and after, and also list the cases that became worse.
+```
+
+### Where human checking is important
+
+AI can write code and text quickly, but a person must check the result. All the examples below are from this project.
+
+| Area | Why a person must check it | Example |
+|---|---|---|
+| **Facts and sources** | AI can work with old data without noticing it. | The source file said that the 2026 amendment was included, but the two new bans in Article 5 were missing. |
+| **Expected test results** | The "correct" answer needs human judgement. | T10 accepted only Article 6(3)(a), but 6(3)(d) is also a good answer. Now both are accepted. |
+| **Fair evaluation** | Good numbers can hide a mistake in the test. | The Hungarian prompt contained the text of test T15, so this result was not valid. |
+| **Prompt rules** | One unclear word can change many answers. | "Plausibly applies" made the model too careful, and a clear high-risk system (T07) became "Unclear". |
+| **Consistency** | Each part can look correct, but together they can disagree. | The app could show "High-risk" next to a summary saying that no provision applies. |
+| **Language** | Grammar mistakes are easy to miss in generated text. | A Hungarian example said "csevegik" instead of "cseveg". |
+| **Security and release** | Mistakes with keys or public access can be expensive. | Before the release, the files and the Git history were checked for API keys. |
+
+Most of these problems were found during testing and review, and then fixed with the help of Claude. Creating the repository,
+pushing the code and setting up Render with the API keys were done by hand.
+
 ## Lessons learned (prompt rules, UI test of 2026-11-12)
 
 A UI test of the 15 cases (12 PASS, 2 PARTIAL, 1 FAIL) pointed at four general weaknesses of the first prompt.
