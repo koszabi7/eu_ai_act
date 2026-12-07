@@ -21,7 +21,7 @@ def load_env(path: Path) -> None:
         os.environ.setdefault(k.strip(), v.strip().strip("'\""))
 
 
-load_env(Path(__file__).parent / ".env")
+load_env(Path(__file__).resolve().parent.parent / ".env")
 key = os.environ.get("DEEPSEEK_API_KEY")
 if not key:
     sys.exit("DEEPSEEK_API_KEY not found (.env or environment).")

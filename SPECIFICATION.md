@@ -52,7 +52,7 @@ Rules:
 - A unit's **own text** is the text that belongs to that node itself (e.g. the introductory sentence of a paragraph). Its **full text** is its own text plus the full text of all its descendants. Leaves have own text = full text.
 - `.cont<k>` marks the k-th unnumbered continuation paragraph after the points of its parent (e.g. the "Notwithstanding the first subparagraph … profiling" paragraph of Art. 6(3) is `art6.3.cont1`).
 - `annexIII.intro` is the lead-in sentence of Annex III; `annexIII.<area>` carries the area title (e.g. `annexIII.4` = "Employment, workers' management …"); areas without lettered points (area 2) are leaves.
-- Every unit also stores: `label_en` / `label_hu` (human-readable, e.g. "Article 5(1)(f)" / "5. cikk (1) bekezdés f) pont"; "Annex III, point 4(a)" / "III. melléklet 4. pont a) alpont"), `own_text` and `full_text` per language, and `citable` (bool).
+- Every unit also stores, per language: `label` (human-readable, e.g. "Article 5(1)(f)" / "5. cikk (1) bekezdés f) pont"; "Annex III, point 4(a)" / "III. melléklet 4. pont a) alpont"), `own_text`, `full_text` and `citable` (bool).
 
 ### 3.2 Prompt set and citable units
 
@@ -184,7 +184,7 @@ Call parameters: temperature 0–0.2; JSON mode (`response_format: json_object` 
 
 ### 7.3 Abuse protection and quota
 
-The site is public and runs on free API quotas, so it protects them:
+The site is public and runs on limited API quotas (free tiers, and a paid DeepSeek balance if that key is set), so it protects them:
 
 - In-memory per-client limit: 10 assessments per 10 minutes (client = salted hash of IP, kept only in memory); global limits: 15 requests/minute and 300/day, and at most 2 concurrent LLM calls. Over the limit → HTTP 429 with a localized "please try again later" message and `Retry-After`.
 - Request limits: typed input ≤ 2,000 characters; upload ≤ 20 KB; JSON/multipart body ≤ 64 KB.
@@ -198,7 +198,7 @@ The site is public and runs on free API quotas, so it protects them:
 
 ## 8. Test set (15 system descriptions)
 
-Stored in `tests/cases.json`; the same inputs are also available as UTF-8 files `tests/cases/T01.txt … T15.txt` to exercise the upload path. Each case: `id`, `language`, `description`, `expected_verdict`, optional `acceptable_verdicts`, `expected_sections` (status per area), `expected_citations`. The texts in the table are the final inputs. Expected values are fixed by hand from the regulation text, **before** running any model.
+Stored in `tests/cases.json`; the same inputs are also available as UTF-8 files `tests/cases/T01.txt … T15.txt` to exercise the upload path. Each case: `id`, `language`, `description`, `expected_verdict`, optional `acceptable_verdicts`, `expected_sections` (status per area), `expected_citations`. The texts in the table are the final inputs. Expected values are fixed by hand from the regulation text, **before** running any model. One exception: after the first run, `art6.3.d` was accepted for T10 next to `art6.3.a`, because both conditions fit the description.
 
 **Citation matching rule:** an expected ID is found if the output cites that ID or one of its descendants (e.g. expected `art5.1.c` is met by `art5.1.c.i`); citing only an ancestor does not count. An expected entry may also be a list of alternative IDs (in `cases.json`, `["art6.3.a", "art6.3.d"]`): one match suffices.
 
@@ -222,9 +222,11 @@ Stored in `tests/cases.json`; the same inputs are also available as UTF-8 files 
 
 Cases T05 and T09 test the edges of Art. 5(1)(h) (no exception applies) and the emergency-call point of Annex III; T10 tests the Art. 6(3) derogation; T13 tests the combined High-risk + Art. 50 case; T15 tests the insufficient-input path. T05, T09, T12 and T15 are run with the Hungarian selection (HU articles + HU prompt), all others with English. In `expected_sections`, "–" means "not checked".
 
+**Extra cases.** `tests/cases_extra.json` (X01–X07) covers provisions that the 15 cases leave out: Art. 5(1)(b), (ba), (d) and (g), Annex III points 7(c) and 8(a), and biometric verification, which Annex III point 1(a) excludes. These cases must not be used for tuning the prompts, so they show how the tool works on new descriptions. They are run with `--set extra` and reported separately.
+
 ## 9. Evaluation
 
-The test runner (`python tests/run_eval.py [--provider groq|deepseek|gemini|gemini-lite] [--repeat 3]`) runs all 15 cases, **separately for each provider** (forced, no fallback), once through the typed path and – for T01 and T05 – also through the upload path (result must be identical in structure).
+The test runner (`python tests/run_eval.py [--provider groq|deepseek|gemini|gemini-lite] [--repeat 3] [--set main|extra]`) runs all 15 cases, **separately for each provider** (forced, no fallback), once through the typed path and – for T01 and T05 – also through the upload path (result must be identical in structure).
 
 Per provider/model it reports:
 
@@ -235,15 +237,15 @@ Per provider/model it reports:
   - *non-verbatim-quote rate* = replaced quotes ÷ all quotes;
   - *verdict-override rate* = share of runs with `verdict_overridden`.
   After repair, the shown output must have 0 invalid IDs and 0 non-verbatim quotes (automatic check on the final response).
-- **Reasoning faithfulness (manual):** for one provider, the author rates the `reasoning` of each case 0–2 (0 = contradicts the text, 1 = loosely supported, 2 = fully supported by the cited provision).
+- **Reasoning faithfulness (manual):** for one provider (the first one evaluated), the author rates the `reasoning` of the three sections of each case 0–2 in `tests/results/<date>-reasoning.md` (0 = contradicts the text, 1 = loosely supported, 2 = fully supported by the cited provision).
 - **Consistency:** each case run 3×; share of cases with the same verdict in all runs.
 - **Operations:** median and p95 latency, fallback/retry rate, prompt size in tokens (EN vs HU).
 
-Results are written to `tests/results/<date>.md` as one table per provider plus a side-by-side comparison, and discussed in the project report, including failure cases. Targets (informal): ≥ 12/15 correct verdicts for the primary provider, 100 % valid citations after repair, consistency ≥ 13/15.
+Results are written to `tests/results/<date>.md` as one table per provider plus a side-by-side comparison, and discussed in `README.md`, including failure cases. A new run never overwrites an earlier file. Targets (informal): ≥ 12/15 correct verdicts for the primary provider, 100 % valid citations after repair, consistency ≥ 13/15.
 
 ## 10. Non-functional requirements
 
-- Free to run (free API tiers only); works locally with one command and a `.env`.
+- Free to run with the free tiers of Groq and Gemini. DeepSeek is an optional backup that is paid per call (§7.2); without its key it is skipped. Works locally with one command and a `.env`.
 - Response time typically < 15 s; spinner and progress text meanwhile.
 - Deterministic parsing, validation and repair logic covered by unit tests with recorded sample LLM outputs (no network needed).
 - No secrets in the repository.
@@ -293,7 +295,7 @@ The system is done when all of the following hold:
 2. `data/ai-act/` corpus with `SOURCE.md`, `data/index.json`, `scripts/build_index.py`.
 3. `prompts/system_en.md`, `prompts/system_hu.md`.
 4. `tests/`: `cases.json`, `cases/*.txt`, `expected_ids.json`, unit tests, `run_eval.py`, `results/`.
-5. Short report: design, prompt, evaluation results (including provider comparison), limitations.
+5. Short report as part of `README.md`: use of AI tools, prompts, lessons learned, evaluation results (including provider comparison), limitations. The design is described in this specification.
 
 ## 14. Project plan
 

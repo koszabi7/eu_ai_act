@@ -1,0 +1,110 @@
+[
+ {
+  "id": "X01",
+  "language": "hu",
+  "description": "Egy weboldal a feltöltött fényképekből valósághű meztelen képeket készít ismert személyekről, a hozzájárulásuk nélkül.",
+  "expected_verdict": "PROHIBITED",
+  "expected_sections": {
+   "prohibited": [
+    "applies"
+   ]
+  },
+  "expected_citations": [
+   "art5.1.ba"
+  ]
+ },
+ {
+  "id": "X02",
+  "language": "en",
+  "description": "A loan app uses AI to find elderly people with memory problems and pushes them with personalised messages into expensive loans that they cannot repay.",
+  "expected_verdict": "PROHIBITED",
+  "expected_sections": {
+   "prohibited": [
+    "applies"
+   ]
+  },
+  "expected_citations": [
+   "art5.1.b"
+  ]
+ },
+ {
+  "id": "X03",
+  "language": "en",
+  "description": "Police software gives every resident a score for how likely they are to commit a theft. It uses only character traits and personal profiles, not facts about any crime.",
+  "expected_verdict": "PROHIBITED",
+  "expected_sections": {
+   "prohibited": [
+    "applies"
+   ]
+  },
+  "expected_citations": [
+   "art5.1.d"
+  ]
+ },
+ {
+  "id": "X04",
+  "language": "en",
+  "description": "A camera system in a shopping centre analyses the face of each visitor to guess their religion and sexual orientation.",
+  "expected_verdict": "PROHIBITED",
+  "expected_sections": {
+   "prohibited": [
+    "applies"
+   ]
+  },
+  "expected_citations": [
+   "art5.1.g"
+  ]
+ },
+ {
+  "id": "X05",
+  "language": "hu",
+  "description": "A bevándorlási hivatal MI-rendszere segít az ügyintézőknek elbírálni a menedékkérelmeket, és értékeli a benyújtott bizonyítékok megbízhatóságát.",
+  "expected_verdict": "HIGH_RISK",
+  "expected_sections": {
+   "prohibited": [
+    "does_not_apply"
+   ],
+   "high_risk": [
+    "applies"
+   ]
+  },
+  "expected_citations": [
+   "annexIII.7.c"
+  ]
+ },
+ {
+  "id": "X06",
+  "language": "en",
+  "description": "A court uses an AI assistant that analyses the facts of a case and suggests to the judge how the law should be applied.",
+  "expected_verdict": "HIGH_RISK",
+  "expected_sections": {
+   "prohibited": [
+    "does_not_apply"
+   ],
+   "high_risk": [
+    "applies"
+   ]
+  },
+  "expected_citations": [
+   "annexIII.8.a"
+  ]
+ },
+ {
+  "id": "X07",
+  "language": "en",
+  "description": "A phone uses AI to compare a fingerprint with the stored fingerprint of its owner, only to confirm that the right person is unlocking it.",
+  "expected_verdict": "NO_FINDING_IN_SCOPE",
+  "expected_sections": {
+   "prohibited": [
+    "does_not_apply"
+   ],
+   "high_risk": [
+    "does_not_apply"
+   ],
+   "transparency": [
+    "does_not_apply"
+   ]
+  },
+  "expected_citations": []
+ }
+]

@@ -1,10 +1,13 @@
 """Evaluation runner (SPECIFICATION §9).
 
     python tests/run_eval.py [--provider groq|deepseek|gemini|gemini-lite ...] [--repeat 3] [--cases T01,T05]
+                             [--set main|extra]
 
 Runs the 15 cases separately per provider (forced, no fallback), typed path for all, upload path
-additionally for T01 and T05. Writes tests/results/<date>.md (+ <date>-reasoning.md for the manual
-faithfulness rating).
+additionally for T01 and T05. `--set extra` runs the cases of cases_extra.json, which are not used for
+tuning the prompts. Writes tests/results/<date>[-extra].md and, for the main set and the first provider, the sheet
+<date>-reasoning.md for the manual faithfulness rating. Files are saved after every provider and
+never overwrite an earlier run (a number is added to the name).
 """
 from __future__ import annotations
 
@@ -27,7 +30,7 @@ from app.config import settings  # noqa: E402
 from app.corpus import Corpus  # noqa: E402
 from app.main import clean_description  # noqa: E402
 
-CASES = json.loads((ROOT / "tests" / "cases.json").read_text(encoding="utf-8"))
+CASE_FILES = {"main": "cases.json", "extra": "cases_extra.json"}
 SECTIONS = ("prohibited", "high_risk", "transparency")
 PAUSE_S = 2.0           # polite gap between calls on free tiers
 
@@ -123,7 +126,7 @@ async def run_provider(provider: str, cases: list[dict], repeat: int, corpus: Co
         "invalid_id_rate": (sum(len(r["res"]["meta"]["repairs"]["removed_ids"]) for r in ok) / n_ids) if n_ids else 0.0,
         "bad_quote_rate": (sum(r["res"]["meta"]["repairs"]["replaced_quotes"] for r in ok) / n_q) if n_q else 0.0,
         "override_rate": (sum(r["res"]["meta"]["repairs"]["verdict_overridden"] for r in ok) / len(ok)) if ok else 0.0,
-        "consistency": sum(len(set(v)) == 1 for v in runs_by_case.values()) / len(runs_by_case) if repeat > 1 else None,
+        "consistency": sum(len(set(v)) == 1 and None not in v for v in runs_by_case.values()) / len(runs_by_case) if repeat > 1 else None,
         "median_s": statistics.median(lat) if lat else 0.0,
         "p95_s": p95(lat),
         "retry_rate": (sum(r["res"]["meta"]["attempts"] > 1 for r in ok) / len(ok)) if ok else 0.0,
@@ -168,18 +171,25 @@ def table_for(r: dict) -> str:
 
 def comparison(results: list[dict]) -> str:
     head = ("| Provider | Verdict acc. | Section acc. | Citation recall | Invalid IDs (raw) | Bad quotes (raw) | "
-            "Verdict overrides | Consistency | Median | p95 | Retry rate |\n|---|---|---|---|---|---|---|---|---|---|---|")
+            "Verdict overrides | Consistency | Median | p95 | Retry rate | Failed runs |\n|---|---|---|---|---|---|---|---|---|---|---|---|")
     rows = [f"| {r['provider']} | {pct(r['stats']['verdict_acc'])} | {pct(r['stats']['section_acc'])} | "
             f"{pct(r['stats']['recall'])} | {pct(r['stats']['invalid_id_rate'])} | {pct(r['stats']['bad_quote_rate'])} | "
             f"{pct(r['stats']['override_rate'])} | {pct(r['stats']['consistency'])} | {r['stats']['median_s']:.1f}s | "
-            f"{r['stats']['p95_s']:.1f}s | {pct(r['stats']['retry_rate'])} |" for r in results]
-    return head + "\n" + "\n".join(rows)
+            f"{r['stats']['p95_s']:.1f}s | {pct(r['stats']['retry_rate'])} | "
+            f"{r['stats']['failed_runs']} of {len(r['rows'])} |" for r in results]
+    return head + "\n" + "\n".join(rows) + "\n\nA failed run (no answer from the provider, e.g. a rate limit) counts as wrong."
 
 
 def reasoning_sheet(results: list[dict]) -> str:
+    """Sheet for the first provider only (§9): one rating per section, first run of each case."""
     out = ["# Reasoning faithfulness – manual rating", "",
-           "Rate each `reasoning` 0 = contradicts the cited text, 1 = loosely supported, 2 = fully supported.", ""]
-    for r in results:
+           "Write 0, 1 or 2 after every `Rating:`.", "",
+           "- **2** = fully supported: the explanation follows from the description and the cited text",
+           "- **1** = loosely supported: mostly right, but something is inaccurate, missing or assumed",
+           "- **0** = wrong: it contradicts the law or the description", "",
+           "If no provision is cited, rate whether the explanation is correct for the description.", "",
+           "Rated by: ", "", "Date: ", ""]
+    for r in results[:1]:
         out.append(f"## {r['provider']}")
         for row in r["rows"]:
             if not row["res"] or row["run"]:
@@ -189,10 +199,30 @@ def reasoning_sheet(results: list[dict]) -> str:
             out.append(f"> {row['case']['description']}")
             for s in SECTIONS:
                 sec = res["sections"][s]
-                out.append(f"- **{s}** ({sec['status']}) [{', '.join(c['id'] for c in sec['citations'])}]: "
-                           f"{sec['reasoning']}  \n  Rating: ☐0 ☐1 ☐2")
+                out += ["", f"**{s}** – `{sec['status']}`", "", sec["reasoning"], ""]
+                for c in sec["citations"]:
+                    out += [f"<details><summary>{c['label']}</summary>", "", c["text"], "", "</details>", ""]
+                out += ["Rating: ", ""]
         out.append("")
     return "\n".join(out)
+
+
+def free_stem(out_dir: Path, stem: str) -> str:
+    """First unused name, so that a new run never overwrites results or a filled rating sheet."""
+    name, n = stem, 2
+    while (out_dir / f"{name}.md").exists() or (out_dir / f"{name}-reasoning.md").exists():
+        name, n = f"{stem}-{n}", n + 1
+    return name
+
+
+def write_results(out_dir: Path, stem: str, results: list[dict], n_cases: int, repeat: int, version: str,
+                  case_set: str) -> None:
+    md = [f"# Evaluation {stem}", "", f"Corpus {version}; case set `{case_set}`; {n_cases} cases × {repeat} run(s); "
+          "each provider forced, no fallback.", "", "## Comparison", "", comparison(results), ""]
+    md += ["## Per provider", ""] + [table_for(r) + "\n" for r in results]
+    (out_dir / f"{stem}.md").write_text("\n".join(md), encoding="utf-8")
+    if case_set == "main":
+        (out_dir / f"{stem}-reasoning.md").write_text(reasoning_sheet(results), encoding="utf-8")
 
 
 async def main() -> None:
@@ -201,11 +231,16 @@ async def main() -> None:
                     help="repeatable; default: all providers with a key")
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--cases", help="comma separated ids, default all")
+    ap.add_argument("--set", dest="case_set", choices=list(CASE_FILES), default="main")
     args = ap.parse_args()
 
     providers = args.provider or [p for p in ("groq", "deepseek", "gemini", "gemini-lite") if settings.key(p)]
-    cases = [c for c in CASES if not args.cases or c["id"] in args.cases.split(",")]
+    all_cases = json.loads((ROOT / "tests" / CASE_FILES[args.case_set]).read_text(encoding="utf-8"))
+    cases = [c for c in all_cases if not args.cases or c["id"] in args.cases.split(",")]
     corpus = Corpus.load(rebuild=True)
+    out_dir = ROOT / "tests" / "results"
+    out_dir.mkdir(exist_ok=True)
+    stem = free_stem(out_dir, date.today().isoformat() + ("-extra" if args.case_set == "extra" else ""))
     results = []
     async with httpx.AsyncClient() as client:
         for p in providers:
@@ -215,16 +250,12 @@ async def main() -> None:
             s = results[-1]["stats"]
             print(f"   verdict {pct(s['verdict_acc'])} sections {pct(s['section_acc'])} recall {pct(s['recall'])} "
                   f"failed {s['failed_runs']} ({time.time() - t:.0f}s)", flush=True)
+            first_error = next((row["err"] for row in results[-1]["rows"] if row["err"]), None)
+            if first_error:                          # console only: may contain account details
+                print(f"   first error: {first_error}", flush=True)
+            write_results(out_dir, stem, results, len(cases), args.repeat, corpus.version, args.case_set)
 
-    today = date.today().isoformat()
-    out_dir = ROOT / "tests" / "results"
-    out_dir.mkdir(exist_ok=True)
-    md = [f"# Evaluation {today}", "", f"Corpus {corpus.version}; {len(cases)} cases × {args.repeat} run(s); "
-          "each provider forced, no fallback.", "", "## Comparison", "", comparison(results), ""]
-    md += ["## Per provider", ""] + [table_for(r) + "\n" for r in results]
-    (out_dir / f"{today}.md").write_text("\n".join(md), encoding="utf-8")
-    (out_dir / f"{today}-reasoning.md").write_text(reasoning_sheet(results), encoding="utf-8")
-    print(f"wrote tests/results/{today}.md")
+    print(f"wrote tests/results/{stem}.md" + (f" and {stem}-reasoning.md" if args.case_set == "main" else ""))
 
 
 if __name__ == "__main__":

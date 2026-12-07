@@ -13,7 +13,8 @@ from app.ratelimit import RateLimiter
 from app.validation import SECTIONS, VERDICT_SUMMARY, VERDICTS, InvalidResponse, check_schema, validate_and_repair
 from conftest import good_answer
 
-CASES = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
+CASES = [c for name in ("cases.json", "cases_extra.json")
+         for c in json.loads((Path(__file__).parent / name).read_text(encoding="utf-8"))]
 
 
 # ---- summary follows the shown verdict (§6.5) -----------------------------------------
@@ -118,3 +119,13 @@ def test_no_test_description_appears_in_a_prompt():
     prompts = " ".join(_template(lang) for lang in ("en", "hu")).casefold()
     for case in CASES:
         assert case["description"].strip().rstrip(".").casefold() not in prompts, case["id"]
+
+
+def test_case_sets_are_consistent(corpus):
+    assert len({c["id"] for c in CASES}) == len(CASES)
+    assert sum(c["id"].startswith("T") for c in CASES) == 15
+    for case in CASES:
+        assert case["expected_verdict"] in VERDICTS
+        for entry in case["expected_citations"]:
+            for uid in entry if isinstance(entry, list) else [entry]:
+                assert corpus.units[case["language"]][uid]["citable"], (case["id"], uid)

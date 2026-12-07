@@ -111,17 +111,22 @@ Optional `.env` settings: `PROVIDER_CHAIN` (default `groq,deepseek,gemini,gemini
 ```bash
 .venv/bin/python -m pytest                                   # unit tests, no network
 .venv/bin/python tests/run_eval.py --repeat 3                # 15 cases per provider -> tests/results/<date>.md
+.venv/bin/python tests/run_eval.py --set extra --repeat 3    # 7 extra cases, not used for tuning the prompts
 .venv/bin/python tests/run_eval.py --provider groq --cases T06,T15
+.venv/bin/python scripts/check_groq.py                       # does the API key work? (also check_deepseek.py, check_gemini.py)
 ```
 
+The 15 test descriptions are in `tests/cases.json`, and the extra ones are in `tests/cases_extra.json`.
+[`tests/results/README.md`](tests/results/README.md) explains the result files.
+
 `tests/expected_ids.json` was generated from the parser and then checked by hand against the source files.
-`tests/results/<date>-reasoning.md` is the sheet for the manual reasoning-faithfulness rating (0–2).
+`tests/results/<date>-reasoning.md` is the sheet for the manual rating of the explanations (0–2).
 
 ## Layout
 
 `app/` backend (`corpus.py` parser, `prompt.py`, `validation.py` §6 repair, `providers.py`, `assess.py` fallback,
 `ratelimit.py`, `main.py`) · `app/static/` front end (plain HTML/CSS/JS, fonts self-hosted) ·
-`prompts/` per-language system prompts · `data/ai-act/` corpus · `scripts/build_index.py` · `tests/`.
+`prompts/` per-language system prompts · `data/ai-act/` corpus · `scripts/` index builder and API key checks · `tests/`.
 
 ## Corpus update
 
@@ -134,6 +139,7 @@ then re-run the evaluation and review the expected values.
 Descriptions are sent to the provider that answers: Groq, DeepSeek (servers outside the EU) or Google Gemini;
 free tiers may use prompts for provider improvement. The site stores nothing and logs no description, file,
 file name, IP address or model output (one structured line per request with metadata only).
+This is about the app itself. The hosting provider (Render) can keep its own technical logs.
 
 ## How AI was used to build this project
 
@@ -288,7 +294,7 @@ test-data and one robustness change.
 | Test data: `expected_citations` for T10 listed only `art6.3.a` | Citing the equally defensible `art6.3.d` scored recall 0 | An expected entry may be a list of alternatives (`run_eval.py`, unit-tested); only T10 changed |
 | Groq answers HTTP 400 `json_validate_failed` occasionally | Counted as fatal, the single forced provider failed (T05 once) | Classified as retryable (unit-tested) |
 
-Groq `openai/gpt-oss-120b`, corpus 2026-07-27 (files in `tests/results/`):
+Groq `openai/gpt-oss-120b`, legal text **before** the 2026 amendment (files in [`tests/results/`](tests/results/README.md)):
 
 | Run | Verdict | Sections | Citation recall | Consistency |
 |---|---|---|---|---|
@@ -296,11 +302,17 @@ Groq `openai/gpt-oss-120b`, corpus 2026-07-27 (files in `tests/results/`):
 | Full run, before (1×) | 90% | 98% | 81% | n/a |
 | T04, T05, T07, T10, T13 after (3×) | 100% | 100% | 100% | 100% |
 | Full run, after (3×) | 96% | 97% | 97% | 87% |
+| UI test, after (upload, 1×) | 93% | 93% | 100% | n/a |
+
+![Confusion matrices of the two UI tests](tests/results/confusion_matrix.png)
+
+In the second UI test T07, T10 and T13 were fixed, but T04 became worse: it returned `UNCLEAR` instead of `PROHIBITED`. Three
+repeats of T04 were correct, so this error comes and goes.
 
 Remaining differences: in the full ×3 run T04 once returned `UNCLEAR` and T12 twice missed `art50.4` or returned `UNCLEAR`
 (T12 was not in the fixed set). The model is not deterministic: T07 and T13 passed or failed between two runs of the old prompt,
 so a single run says little and the numbers above are small samples (45 runs, one provider). T05 uploaded still differs from typed in
-section statuses in some runs. The Art. 50 results were not rated by hand yet.
+section statuses in some runs.
 
 ## Changes of 2026-12-07 (after the results above)
 
@@ -310,8 +322,12 @@ section statuses in some runs. The Art. 50 results were not rated by hand yet.
   above are not valid evidence. Both prompts now use another example, and a unit test checks that no test description is in a prompt.
 - **Summary:** when the backend overrides the model's verdict, the summary is replaced too.
 - **Hungarian retries** no longer contain English text. **Rate limiter:** expired clients are removed from memory.
+- **Two more prompt rules:** a Hungarian example on the website (a game character that does not say it is an AI) returned "Unclear",
+  because the model saw a possible manipulation under Art. 5(1)(a). The prompts now say that this is a matter for Art. 50(1). They also
+  ask for the most specific Annex III point. This change was made after the live run below.
+- **Extra test cases:** seven new cases cover provisions that the 15 cases leave out.
 
-### Results after these changes
+### Live run on 7 December (before the last prompt change)
 
 All 15 test cases were run once on the live site on 7 December 2026 (Groq `openai/gpt-oss-120b`,
 [full report](tests/results/2026-12-07-live.md)):
@@ -325,3 +341,15 @@ All 15 test cases were run once on the live site on 7 December 2026 (Groq `opena
 - In an extra check, an app that removes clothes from photos was correctly found to be prohibited under Article 5(1)(ba).
 
 This is only one run per case with one provider, so it does not measure consistency. DeepSeek and Gemini have not been evaluated yet.
+
+## Limitations
+
+- **Dates are not checked.** "High-risk: Applies" means that the system fits a category in Annex III. The rules for these systems
+  apply only from 2 December 2027.
+- **Only a part of the law is covered:** Article 5, Annex III with Article 6(2)–(3), and Article 50.
+- **Answers can change.** The AI model can give a different result for the same text.
+- **The test results are probably a little too good,** because the prompts were improved with the same 15 cases. The extra cases
+  are there to check this.
+- **The legal text is a fixed copy** (consolidated version of 27 July 2026). Later changes must be added by hand.
+- **The Git history is short.** The project was developed locally in November 2026, and the repository was created on 7 December 2026,
+  when the project was published.

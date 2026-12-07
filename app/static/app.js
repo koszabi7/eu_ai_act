@@ -93,7 +93,7 @@
       another: "Másik rendszer értékelése", edit: "Leírás szerkesztése",
       done: (v) => `Az értékelés elkészült. Összegzés: ${v}.`, working: "Az értékelés folyamatban van.",
       examples: [
-        "Egy kórház MI-modellel sorolja fel sürgősségi osztályán a betegeket a tüneteik alapján sürgősségi sorrendbe.",
+        "Egy kórház sürgősségi osztályán MI-modell állítja fel a betegek ellátási sorrendjét a tüneteik alapján.",
         "Egy mobiljátékban egy MI-karakter cseveg a játékosokkal, és sosem mondja meg, hogy nem ember.",
         "Egy rendőrség MI-vel jelzi előre, hogy kik követnek el bűncselekményt, kizárólag a személyiségprofiljuk alapján.",
         "Egy biztosító modellel állapítja meg az életbiztosítási díjakat az ügyfelek egészségügyi adatai alapján."
