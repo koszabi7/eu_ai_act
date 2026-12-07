@@ -37,8 +37,8 @@ def is_citable(uid: str) -> bool:
 # ---- marker recognition ------------------------------------------------------------
 _ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8, "ix": 9, "x": 10}
 
-RE_PARA_EN = re.compile(r"^(\d+)\.\s{2,}(.*)$")          # "1.   text"
-RE_PARA_HU = re.compile(r"^\((\d+)\)\s{2,}(.*)$")        # "(1)   text"
+RE_PARA_EN = re.compile(r"^(\d+[a-z]?)\.\s{2,}(.*)$")     # "1.   text", "1a.   text"
+RE_PARA_HU = re.compile(r"^\((\d+[a-z]?)\)\s{2,}(.*)$")   # "(1)   text", "(1a)   text"
 RE_AREA = re.compile(r"^(\d+)\.\s*$")                    # annex: "1."
 RE_POINT_EN = re.compile(r"^\(([a-z]+)\)\s*$")           # "(a)" or "(iii)"
 RE_POINT_HU = re.compile(r"^([a-z]+)\)\s*$")             # "a)"
@@ -59,7 +59,7 @@ class _Node:
 def _marker(line: str, lang: str, kind: str):
     """Return (level, number, inline_text) if `line` is a structural marker, else None.
 
-    EN "(i)" is always read as a roman sub-point: the corpus has no letter point beyond (h),
+    EN "(i)" is always read as a roman sub-point: the corpus has no single-letter point beyond (h),
     and Art. 5(1)(h) is followed by sub-points (i)-(iii).
     """
     if kind == "article":

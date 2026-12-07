@@ -18,8 +18,38 @@ NO_CITATION_NOTE = {
 }
 
 
+# Used instead of the model's summary when its verdict is overridden (step 5): the original
+# summary explains the rejected verdict and could contradict the one shown.
+VERDICT_SUMMARY = {
+    "en": {
+        "PROHIBITED": "At least one prohibited practice under Article 5 applies to the described system. The sections below give the details.",
+        "HIGH_RISK": "The described system falls into a high-risk category of Annex III. The sections below give the details.",
+        "TRANSPARENCY_ONLY": "Transparency obligations under Article 50 apply to the described system. No prohibited practice or high-risk category was found.",
+        "NO_FINDING_IN_SCOPE": "None of the three areas checked applies to the described system.",
+        "UNCLEAR": "The description does not allow a clear overall result. The sections below show what may apply.",
+    },
+    "hu": {
+        "PROHIBITED": "A leírt rendszerre az 5. cikk szerinti legalább egy tiltott gyakorlat alkalmazandó. A részleteket az alábbi szakaszok tartalmazzák.",
+        "HIGH_RISK": "A leírt rendszer a III. melléklet valamely nagy kockázatú kategóriájába tartozik. A részleteket az alábbi szakaszok tartalmazzák.",
+        "TRANSPARENCY_ONLY": "A leírt rendszerre az 50. cikk szerinti átláthatósági kötelezettségek alkalmazandók. Tiltott gyakorlat vagy nagy kockázatú kategória nem állapítható meg.",
+        "NO_FINDING_IN_SCOPE": "A vizsgált három terület egyike sem alkalmazandó a leírt rendszerre.",
+        "UNCLEAR": "A leírás alapján nem adható egyértelmű összesített eredmény. Az alábbi szakaszok mutatják, mi lehet alkalmazandó.",
+    },
+}
+
+
 class InvalidResponse(Exception):
-    """Steps 1–2 failed: the answer cannot be used (triggers retry / fallback)."""
+    """Steps 1–2 failed: the answer cannot be used (triggers retry / fallback).
+
+    Carries the reason in both languages, because it is sent back to the model and one call
+    never mixes English and Hungarian (§2). `str(e)` is the English text."""
+
+    def __init__(self, en: str, hu: str):
+        super().__init__(en)
+        self._reasons = {"en": en, "hu": hu}
+
+    def reason(self, lang: str) -> str:
+        return self._reasons[lang]
 
 
 @dataclass
@@ -40,22 +70,23 @@ class Repairs:
 
 def parse_json(text: str, finish_reason: str | None = None) -> dict:
     if finish_reason in ("length", "MAX_TOKENS"):
-        raise InvalidResponse("the answer was cut off by the token limit")
+        raise InvalidResponse("the answer was cut off by the token limit", "a válasz a tokenkorlát miatt félbeszakadt")
     if not text or not text.strip():
-        raise InvalidResponse("the answer was empty")
+        raise InvalidResponse("the answer was empty", "a válasz üres volt")
     s = text.strip()
     fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", s, re.DOTALL | re.IGNORECASE)
     if fence:
         s = fence.group(1)
     start, end = s.find("{"), s.rfind("}")
     if start == -1 or end <= start:
-        raise InvalidResponse("no JSON object found in the answer")
+        raise InvalidResponse("no JSON object found in the answer", "a válaszban nincs JSON-objektum")
     try:
         data = json.loads(s[start:end + 1])
     except json.JSONDecodeError as e:
-        raise InvalidResponse(f"the answer is not valid JSON ({e.msg} at position {e.pos})") from e
+        raise InvalidResponse(f"the answer is not valid JSON ({e.msg} at position {e.pos})",
+                              f"a válasz nem érvényes JSON (hiba a(z) {e.pos}. pozícióban)") from e
     if not isinstance(data, dict):
-        raise InvalidResponse("the JSON answer is not an object")
+        raise InvalidResponse("the JSON answer is not an object", "a JSON-válasz nem objektum")
     return data
 
 
@@ -64,35 +95,43 @@ def parse_json(text: str, finish_reason: str | None = None) -> dict:
 def check_schema(data: dict, lang: str) -> None:
     for key in ("language", "verdict", "summary", "sections", "missing_information"):
         if key not in data:
-            raise InvalidResponse(f"missing key '{key}'")
+            raise InvalidResponse(f"missing key '{key}'", f"hiányzik a(z) '{key}' kulcs")
     if data["language"] != lang:
-        raise InvalidResponse(f"'language' must be '{lang}' but is {data['language']!r}")
+        raise InvalidResponse(f"'language' must be '{lang}' but is {data['language']!r}",
+                              f"a 'language' értéke '{lang}' kell legyen, de {data['language']!r}")
     if data["verdict"] not in VERDICTS:
-        raise InvalidResponse(f"invalid verdict {data['verdict']!r}")
+        raise InvalidResponse(f"invalid verdict {data['verdict']!r}",
+                              f"érvénytelen 'verdict' érték: {data['verdict']!r}")
     if not isinstance(data["summary"], str):
-        raise InvalidResponse("'summary' must be a string")
+        raise InvalidResponse("'summary' must be a string", "a 'summary' csak szöveg lehet")
     mi = data["missing_information"]
     if not isinstance(mi, list) or not all(isinstance(x, str) for x in mi):
-        raise InvalidResponse("'missing_information' must be a list of strings")
+        raise InvalidResponse("'missing_information' must be a list of strings",
+                              "a 'missing_information' csak szövegek listája lehet")
     secs = data["sections"]
     if not isinstance(secs, dict):
-        raise InvalidResponse("'sections' must be an object")
+        raise InvalidResponse("'sections' must be an object", "a 'sections' csak objektum lehet")
     for name in SECTIONS:
         sec = secs.get(name)
         if not isinstance(sec, dict):
-            raise InvalidResponse(f"missing section '{name}'")
+            raise InvalidResponse(f"missing section '{name}'", f"hiányzik a(z) '{name}' szakasz")
         if sec.get("status") not in STATUSES:
-            raise InvalidResponse(f"section '{name}' has an invalid status {sec.get('status')!r}")
+            raise InvalidResponse(f"section '{name}' has an invalid status {sec.get('status')!r}",
+                                  f"a(z) '{name}' szakasz 'status' értéke érvénytelen: {sec.get('status')!r}")
         if not isinstance(sec.get("reasoning"), str):
-            raise InvalidResponse(f"section '{name}' needs a string 'reasoning'")
+            raise InvalidResponse(f"section '{name}' needs a string 'reasoning'",
+                                  f"a(z) '{name}' szakaszban a 'reasoning' csak szöveg lehet")
         cits = sec.get("citations")
         if not isinstance(cits, list):
-            raise InvalidResponse(f"section '{name}' needs a 'citations' list")
+            raise InvalidResponse(f"section '{name}' needs a 'citations' list",
+                                  f"a(z) '{name}' szakaszból hiányzik a 'citations' lista")
         for c in cits:
             if not isinstance(c, dict) or not isinstance(c.get("id"), str) or not isinstance(c.get("quote", ""), str):
-                raise InvalidResponse(f"section '{name}' has a malformed citation")
+                raise InvalidResponse(f"section '{name}' has a malformed citation",
+                                      f"a(z) '{name}' szakaszban hibás formátumú hivatkozás van")
         if sec["status"] in FIRM and not cits:
-            raise InvalidResponse(f"section '{name}' is '{sec['status']}' but has no citation")
+            raise InvalidResponse(f"section '{name}' is '{sec['status']}' but has no citation",
+                                  f"a(z) '{name}' szakasz státusza '{sec['status']}', de nincs benne hivatkozás")
 
 
 # ---- 4. quote normalisation ---------------------------------------------------------
@@ -181,13 +220,15 @@ def validate_and_repair(text: str, finish_reason: str | None, lang: str,
     statuses = {n: out_sections[n]["status"] for n in SECTIONS}
     missing = [m.strip() for m in data["missing_information"] if m.strip()]
     verdict = reconcile_verdict(data["verdict"], statuses, missing)
+    summary = data["summary"].strip()
     if verdict != data["verdict"]:
         repairs.verdict_overridden = True
+        summary = VERDICT_SUMMARY[lang][verdict]
 
     return {
         "language": lang,
         "verdict": verdict,
-        "summary": data["summary"].strip(),
+        "summary": summary,
         "sections": out_sections,
         "missing_information": missing,
     }, repairs

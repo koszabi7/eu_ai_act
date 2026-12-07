@@ -52,7 +52,7 @@ def test_leaves_reproduce_source_text():
             src = (CORPUS_DIR / lang / f"{stem}{lang}.md").read_text(encoding="utf-8").split("\n")
             body = [l.strip() for l in src if l.strip()][1:]           # drop "Article 5" header
             body = [l for l in body if not marker.match(l)]
-            body = [re.sub(r"^(\(\d+\)|\d+\.)\s{2,}", "", l) for l in body]
+            body = [re.sub(r"^(\(\d+[a-z]?\)|\d+[a-z]?\.)\s{2,}", "", l) for l in body]
             parts = [idx["units"][lang][u]["own_text"] for u in idx["order"][lang]
                      if u == f"{prefix}.title" or u.startswith(prefix + ".")]
             assert _words(" ".join(parts)) == _words(" ".join(body)), (lang, prefix)
@@ -70,3 +70,18 @@ def test_art6_3_structure(corpus):
     assert "The first subparagraph shall apply" in en["art6.3"]["own_text"]
     assert en["art6.3.cont1"]["own_text"].startswith("Notwithstanding the first subparagraph")
     assert "profiling" in en["art6.3"]["full_text"]
+
+
+def test_2026_amendment_is_in_the_corpus(corpus):
+    """Points and paragraphs inserted by Regulation (EU) 2026/1744."""
+    en, hu = corpus.units["en"], corpus.units["hu"]
+    for uid in ("art5.1.ba", "art5.1.bb", "art5.1a", "art5.1a.a.ii", "art5.1a.b", "art5.1b"):
+        assert en[uid]["citable"] and hu[uid]["citable"], uid
+    for uid in ("art6.1a", "art6.1b", "art6.1c"):
+        assert not en[uid]["citable"] and not hu[uid]["citable"], uid
+    assert en["art5.1.ba"]["label"] == "Article 5(1)(ba)"
+    assert hu["art5.1.ba"]["label"] == "5. cikk (1) bekezdés ba) pont"
+    assert en["art5.1a.a.i"]["label"] == "Article 5(1a)(a)(i)"
+    assert hu["art5.1a.a.i"]["label"] == "5. cikk (1a) bekezdés a) pont i. alpont"
+    assert "explicit consent" in en["art5.1.ba"]["own_text"]
+    assert "The Commission shall encourage" in en["art50.7"]["own_text"]

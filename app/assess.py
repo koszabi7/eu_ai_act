@@ -16,6 +16,12 @@ BACKOFF = (1.0, 3.0)
 MAX_RETRY_AFTER = 10.0
 ATTEMPTS_PER_PROVIDER = 2
 
+# correction request after an invalid answer, in the language of the call (§2, §6.2)
+RETRY_MESSAGE = {
+    "en": "Your previous answer was invalid because {reason}. Return only the corrected JSON object.",
+    "hu": "Az előző válaszod érvénytelen volt, mert {reason}. Csak a javított JSON-objektumot add vissza.",
+}
+
 
 class AllProvidersFailed(Exception):
     def __init__(self, errors: list[str], attempts: int):
@@ -82,8 +88,7 @@ async def assess(description: str, lang: str, corpus: Corpus, client: httpx.Asyn
                 invalid_retry_used = True
                 messages = base_messages + [
                     {"role": "assistant", "content": res.text or "{}"},
-                    {"role": "user", "content": f"Your previous answer was invalid because {e}. "
-                                                "Return only the corrected JSON object."},
+                    {"role": "user", "content": RETRY_MESSAGE[lang].format(reason=e.reason(lang))},
                 ]
                 continue
 

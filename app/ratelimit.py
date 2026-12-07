@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import math
 import time
-from collections import defaultdict, deque
+from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -27,16 +27,25 @@ class RateLimiter:
     def __init__(self, clock=time.monotonic, today=lambda: datetime.now(timezone.utc).date()):
         self._clock = clock
         self._today = today
-        self._per_client: dict[str, deque[float]] = defaultdict(deque)
+        self._per_client: dict[str, deque[float]] = {}
+        self._last_sweep = clock()
         self._minute: deque[float] = deque()
         self._day = today()
         self._day_count = 0
 
+    def _sweep(self, now: float, window: int) -> None:
+        """Once per window, forget clients whose last accepted request has expired."""
+        if now - self._last_sweep < window:
+            return
+        self._last_sweep = now
+        self._per_client = {c: q for c, q in self._per_client.items() if q and now - q[-1] < window}
+
     def check(self, client: str) -> Decision:
         now = self._clock()
-        # per client
-        q = self._per_client[client]
         win = settings.per_client_window_s
+        self._sweep(now, win)
+        # per client (stored only once a request is accepted, so rejected ones use no memory)
+        q = self._per_client.get(client, deque())
         while q and now - q[0] >= win:
             q.popleft()
         if len(q) >= settings.per_client_limit:
@@ -53,9 +62,7 @@ class RateLimiter:
         if self._day_count >= settings.global_per_day:
             return Decision(False, 3600, "global_day")
         q.append(now)
+        self._per_client[client] = q
         self._minute.append(now)
         self._day_count += 1
-        if len(self._per_client) > 5000:           # bound memory
-            for k in [k for k, v in self._per_client.items() if not v]:
-                del self._per_client[k]
         return Decision(True)

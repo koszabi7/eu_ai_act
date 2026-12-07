@@ -48,7 +48,7 @@ file name, IP address or model output (one structured line per request with meta
 ## Lessons learned (prompt rules, UI test of 2026-11-12)
 
 A UI test of the 15 cases (12 PASS, 2 PARTIAL, 1 FAIL) pointed at four general weaknesses of the first prompt.
-Fixes are rules in `prompts/system_en.md` / `system_hu.md` (kept in sync, no test description repeated in them), plus one
+Fixes are rules in `prompts/system_en.md` / `system_hu.md` (kept in sync; see the T15 correction under "Changes of 2026-12-07"), plus one
 test-data and one robustness change.
 
 | Cause in the prompt | Symptom | Fix |
@@ -73,3 +73,14 @@ Remaining differences: in the full ×3 run T04 once returned `UNCLEAR` and T12 t
 (T12 was not in the fixed set). The model is not deterministic: T07 and T13 passed or failed between two runs of the old prompt,
 so a single run says little and the numbers above are small samples (45 runs, one provider). T05 uploaded still differs from typed in
 section statuses in some runs. The Art. 50 results were not rated by hand yet.
+
+## Changes of 2026-12-07 (after the results above)
+
+- **Corpus:** the files held the text before Regulation (EU) 2026/1744. Art. 5(1)(ba), (bb), 5(1a), 5(1b), 6(1a)–(1c) and the new
+  50(7) were added in both languages; the prompts explain how (ba)/(bb) and (1a)/(1b) belong together.
+- **Test leak removed:** the Hungarian prompt contained the text of T15 as its example of a vague description, so the T15 results
+  above are not valid evidence. Both prompts now use another example, and a unit test checks that no test description is in a prompt.
+- **Summary:** when the backend overrides the model's verdict, the summary is replaced too.
+- **Hungarian retries** no longer contain English text. **Rate limiter:** expired clients are removed from memory.
+
+The results above were measured before these changes; the evaluation has to be run again.

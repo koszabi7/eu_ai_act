@@ -7,6 +7,10 @@ a)
 olyan MI-rendszerek forgalomba hozatala, üzembe helyezése vagy használata, amelyek szubliminális technikákat alkalmaznak az adott személy tudatán kívül, vagy célzottan manipulatív vagy megtévesztő technikákat alkalmaznak azzal a céllal vagy olyan hatás érdekében, hogy lényegesen torzítsák egy személy vagy személyek egy csoportjának magatartását azáltal, hogy jelentősen gyengítik a megalapozott döntéshozatalra való képességüket, azt eredményezve, hogy olyan döntést hozzanak, amelyet egyébként nem hoztak volna meg, és oly módon, amely az említett személynek, egy másik személynek vagy személyek egy csoportjának jelentős károsodást okoz vagy ésszerű valószínűséggel okozhat;
 b)
 olyan MI-rendszerek forgalomba hozatala, üzembe helyezése vagy használata, amelyek egy természetes személynek vagy a személyek egy meghatározott csoportjának az életkor, fogyatékosság, illetve egyedi szociális vagy gazdasági helyzet miatt fennálló valamilyen sebezhetőségét kihasználják azzal a céllal vagy hatással, hogy lényegesen torzítsák az említett személy vagy az említett csoporthoz tartozó valamely személy magatartását oly módon, amely az említett személynek vagy egy másik személynek jelentős kárt okoz vagy észszerű valószínűséggel okozhat;
+ba)
+olyan MI-rendszer forgalomba hozatala, üzembe helyezése vagy használata, amely egy azonosítható természetes személy intim testrészeiről vagy kifejezetten szexuális tevékenységet folytató azonosítható természetes személyről valósághű képeket, videókat, hanganyagokat vagy hasonló anyagokat generál vagy manipulál, az adott személy szabadon megadott, konkrét, tájékoztatáson alapuló, egyértelmű és kifejezetten az adott generálásra vagy manipulációra vonatkozó hozzájárulása nélkül;
+bb)
+olyan MI-rendszer forgalomba hozatala, üzembe helyezése vagy használata, amely a 2011/93/EU irányelv 2. cikkének c) és e) pontja értelmében vett anyagot vagy előadást generál vagy manipulál, kivéve, ha a nemzeti jog alapján „jogellenességet kizáró okon alapuló” védekezés alkalmazandó;
 c)
 MI-rendszerek forgalomba hozatala, üzembe helyezése vagy használata természetes személyek vagy személyek csoportjai értékelésének vagy osztályozásának céljából egy bizonyos időszakon keresztül, közösségi magatartásuk, illetve ismert, kikövetkeztetett vagy előre jelzett személyes tulajdonságaik vagy személyiségjegyeik alapján, oly módon, hogy a társadalmi pontszám a következő helyzetek egyikéhez vagy mindkettőhöz vezet:
 i.
@@ -30,6 +34,16 @@ természetes személyek életét vagy fizikai biztonságát fenyegető konkrét,
 iii.
 bűncselekmények gyanúsítottjainak lokalizálása vagy azonosítása nyomozás vagy büntetőeljárás lefolytatása vagy büntetőjogi szankció végrehajtása céljából olyan, a II. mellékletben említett bűncselekmény miatt, amelynek esetében az érintett tagállamban a büntetési tétel felső határa legalább négyévi szabadságvesztés vagy szabadságelvonással járó intézkedés.
 Az első albekezdés h) pontja nem érinti az (EU) 2016/679 rendelet 9. cikkét a biometrikus adatoknak a bűnüldözéstől eltérő célokból történő kezelése tekintetében.
+(1a)   Az (1) bekezdés első albekezdése ba) és bb) pontjának alkalmazásában:
+a)
+az (1) bekezdés első albekezdésének ba) vagy bb) pontjában említett anyagot vagy előadást generáló vagy manipuláló MI-rendszer forgalomba hozatala vagy üzembe helyezése csak akkor tilos, ha:
+i.
+az említett generálás vagy manipuláció az MI-rendszer rendeltetése; vagy
+ii.
+a rendszer kialakítása, betanítása, architektúrája, képességei vagy felhasználói felületi funkciói észszerűen előreláthatóvá és reprodukálhatóvá teszik az említett generálást vagy manipulációt anélkül, hogy jelentős műszaki módosítást tennének szükségessé, és a rendszer nem rendelkezik észszerű és megfelelő műszaki biztonsági intézkedésekkel és egyéb biztosítékokkal az említett generálás vagy manipuláció megbízható megelőzésére – figyelembe véve az észszerűen előrelátható rendellenes használatot –, valamint a megfigyelt vagy bejelentett rendellenes használat korrekciójára;
+b)
+az (1) bekezdés első albekezdésének ba) és bb) pontjában említett anyagot vagy előadást generáló vagy manipuláló MI-rendszer használata csak akkor tilos, ha az alkalmazó a rendszert ilyen anyag vagy előadás generálása vagy manipulálása céljából használja.
+(1b)   Az (1) bekezdés első albekezdése ba) pontjának alkalmazásában nem minősül manipulációnak az, ha valamely MI-rendszer az anyagot oly módon manipulálja, hogy az nem növeli az ábrázolt intim testrészek láthatóságát, és nem változtatja meg az ábrázolt kifejezetten szexuális tevékenységek jellegét.
 (2)   A „valós idejű” távoli biometrikus azonosító rendszerek nyilvánosság számára hozzáférhető helyeken, bűnüldözés céljából, az (1) bekezdés első albekezdésének h) pontjában említett célok bármelyike tekintetében történő használata az említett pontban meghatározott célokból, csak a konkrét célszemély személyazonosságának megerősítése érdekében indítható el, és annak során figyelembe kell venni a következő elemeket:
 a)
 a lehetséges használatot eredményező helyzet jellege, különösen azon kár súlyossága, valószínűsége és mértéke, amely a rendszer használatának elmaradásakor keletkezne;

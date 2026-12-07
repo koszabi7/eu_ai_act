@@ -10,7 +10,7 @@ Task #19: a website where a user describes an AI system and receives an assessme
 
 | Area | Provision |
 |------|-----------|
-| Prohibited practices | Art. 5(1)(a)–(h) (and the Art. 5(2)–(7) conditions for real-time remote biometric identification) |
+| Prohibited practices | Art. 5(1)(a)–(h), including (ba) and (bb) with the conditions in Art. 5(1a)–(1b) (and the Art. 5(2)–(7) conditions for real-time remote biometric identification) |
 | High-risk categories | Annex III, points 1–8, with the Art. 6(2)–(3) rules (the Art. 6(3) derogation is needed to interpret Annex III) |
 | Transparency | Art. 50(1)–(4) (and 50(5) on how information is given) |
 
@@ -48,7 +48,7 @@ annexIII.intro | annexIII.<area>[.<point>]        annexIII.4.a    annexIII.2
 
 Rules:
 
-- Paragraph numbers are digits, points are lower-case letters (`a`, `b`, …), sub-points lower-case roman numerals (`i`, `ii`, …). Hungarian numbering (`(1)`, `a)`) and English numbering (`1.`, `(a)`) map to the same IDs.
+- Paragraph numbers are digits, with a letter for inserted paragraphs (`1a`), points are lower-case letters (`a`, `b`, …; inserted points `ba`, `bb`), sub-points lower-case roman numerals (`i`, `ii`, …). Hungarian numbering (`(1)`, `a)`) and English numbering (`1.`, `(a)`) map to the same IDs.
 - A unit's **own text** is the text that belongs to that node itself (e.g. the introductory sentence of a paragraph). Its **full text** is its own text plus the full text of all its descendants. Leaves have own text = full text.
 - `.cont<k>` marks the k-th unnumbered continuation paragraph after the points of its parent (e.g. the "Notwithstanding the first subparagraph … profiling" paragraph of Art. 6(3) is `art6.3.cont1`).
 - `annexIII.intro` is the lead-in sentence of Annex III; `annexIII.<area>` carries the area title (e.g. `annexIII.4` = "Employment, workers' management …"); areas without lettered points (area 2) are leaves.
@@ -60,7 +60,7 @@ Only the provisions the assessment needs go into the prompt, which keeps the cal
 
 | Included in the prompt and citable | Parsed but not citable |
 |---|---|
-| all of Art. 5 (`art5.*`); `art6.2`, `art6.3` (+ points and continuations); all of Annex III (`annexIII.*`); `art50.1`–`art50.5` (+ points) | `art6.1`, `art6.4`–`art6.8`, `art50.6`, `art50.7`, article titles |
+| all of Art. 5 (`art5.*`); `art6.2`, `art6.3` (+ points and continuations); all of Annex III (`annexIII.*`); `art50.1`–`art50.5` (+ points) | `art6.1`, `art6.1a`–`art6.1c`, `art6.4`–`art6.8`, `art50.6`, `art50.7`, article titles |
 
 Non-citable units stay in the index (so the parser can be tested against the complete file) but are never sent to the LLM; a citation of such an ID is treated as an unknown ID (§6).
 
@@ -127,10 +127,10 @@ Rules in the system prompt (`prompts/system_en.md`, `prompts/system_hu.md`): use
 After each LLM response the backend runs these steps in order:
 
 1. **Parse.** Strip a surrounding markdown code fence if present; take the outermost `{ … }`; parse as JSON. A response cut off by the token limit (`finish_reason = length`) counts as invalid.
-2. **Schema check.** All keys present; enums valid; `language` equals the selected language; every `applies`/`may_apply` section has ≥ 1 citation. On failure → **one retry on the same provider** with the validation error appended ("Your previous answer was invalid because …; return only the corrected JSON"); if that fails too → next provider in the fallback chain (§7.2).
+2. **Schema check.** All keys present; enums valid; `language` equals the selected language; every `applies`/`may_apply` section has ≥ 1 citation. On failure → **one retry on the same provider** with the validation error appended ("Your previous answer was invalid because …; return only the corrected JSON", in the selected language); if that fails too → next provider in the fallback chain (§7.2).
 3. **Citation IDs.** Every cited `id` must exist in the index and be `citable`; others are removed and counted in `meta.repairs.removed_ids`. If removal leaves an `applies`/`may_apply` section with no citation, the section status is downgraded to `may_apply` and the reasoning gets the note "no valid citation" in the selected language (the model never gets to present unsupported findings as firm).
 4. **Quotes.** Every `quote` must be a substring of the cited unit's `full_text`, after normalising both sides: collapse whitespace, unify quote marks (`‘ ’ ' „ “ ”` → one form) and dashes, strip a trailing full stop. Case stays significant. Failing quotes are replaced by the unit's real text and counted in `meta.repairs.replaced_quotes`.
-5. **Verdict consistency.** The backend derives the verdict from the three statuses with the fixed precedence from the prompt (`PROHIBITED` > `HIGH_RISK` > `TRANSPARENCY_ONLY`; otherwise the model's `UNCLEAR` / `NO_FINDING_IN_SCOPE` stands only if consistent: `NO_FINDING_IN_SCOPE` requires all three `does_not_apply`, any `may_apply` forces `UNCLEAR`). A conflicting model verdict is overridden (`verdict_overridden = true`).
+5. **Verdict consistency.** The backend derives the verdict from the three statuses with the fixed precedence from the prompt (`PROHIBITED` > `HIGH_RISK` > `TRANSPARENCY_ONLY`; otherwise the model's `UNCLEAR` / `NO_FINDING_IN_SCOPE` stands only if consistent: `NO_FINDING_IN_SCOPE` requires all three `does_not_apply`, any `may_apply` forces `UNCLEAR`). A conflicting model verdict is overridden (`verdict_overridden = true`), and the model's summary is then replaced by a fixed sentence for the final verdict, so the two cannot contradict each other.
 6. **Display.** The UI shows provision text only from the index, never text written by the model (the model's `quote` is only used for the checks above).
 
 Result: the user can never see a non-existent article number or a fabricated quotation, and the verdict always matches the section statuses.
@@ -313,6 +313,6 @@ M5 can start as soon as M2 works (CLI only), in parallel with M3/M4.
 - **Free-tier reliability and limits** (429/503 seen already; Groq's free token limit may be tight for a ~7k-token prompt) → fallback chain, retries, size-triggered fallback, order decided from the first evaluation run.
 - **Legal nuance:** Annex III and Art. 6(3) involve judgement; the tool leans to `may_apply`/`UNCLEAR` and lists missing facts instead of over-claiming; unsupported findings are downgraded (§6.3).
 - **Parsing the corpus** into stable sub-point IDs depends on the markdown layout of the EUR-Lex copy (EN `1.` / `(a)`, HU `(1)` / `a)`); covered by the parser tests (§3.3).
-- **Version note:** the corpus is the consolidated text as of 2026-07-27 (see `SOURCE.md`); the EUR-Lex URL there was constructed, not copied, and should be confirmed.
+- **Version note:** the corpus is the consolidated text as of 2026-07-27 (see `SOURCE.md`); the EUR-Lex URL there was confirmed on 2026-12-07.
 - **Language mismatch:** the user may select a language that differs from the text they wrote. Not auto-corrected; the UI states clearly what the selection controls. (Optional later: a light warning if the detected language differs.)
 - **Prompt injection through the description** is mitigated (delimiting, tag stripping, instructions) but not impossible; the strict output validation limits the damage to a wrong assessment, never to leaked keys or arbitrary output.
